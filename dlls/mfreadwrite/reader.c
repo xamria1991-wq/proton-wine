@@ -2837,24 +2837,29 @@ static HRESULT create_source_reader_from_source(IMFMediaSource *source, IMFAttri
         {
             IUnknown *unk = NULL;
 
-            if (!needs_system_memory_video() &&
-                    SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IMFDXGIDeviceManager, (void **)&unk)))
-                object->flags |= SOURCE_READER_DXGI_DEVICE_MANAGER;
-            else if (!needs_system_memory_video() &&
-                    SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IDirect3DDeviceManager9, (void **)&unk)))
-                object->flags |= SOURCE_READER_D3D9_DEVICE_MANAGER;
-            else if (needs_system_memory_video())
-                TRACE("Using system-memory video samples for Undisputed.\n");
-
-            if (!(object->flags & (SOURCE_READER_HAS_DEVICE_MANAGER)))
+            if (needs_system_memory_video())
             {
-                WARN("Unknown device manager.\n");
+                TRACE("Using system-memory video samples for Undisputed.\n");
                 IUnknown_Release(object->device_manager);
                 object->device_manager = NULL;
             }
+            else
+            {
+                if (SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IMFDXGIDeviceManager, (void **)&unk)))
+                    object->flags |= SOURCE_READER_DXGI_DEVICE_MANAGER;
+                else if (SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IDirect3DDeviceManager9, (void **)&unk)))
+                    object->flags |= SOURCE_READER_D3D9_DEVICE_MANAGER;
 
-            if (unk)
-                IUnknown_Release(unk);
+                if (!(object->flags & SOURCE_READER_HAS_DEVICE_MANAGER))
+                {
+                    WARN("Unknown device manager.\n");
+                    IUnknown_Release(object->device_manager);
+                    object->device_manager = NULL;
+                }
+
+                if (unk)
+                    IUnknown_Release(unk);
+            }
         }
     }
 
