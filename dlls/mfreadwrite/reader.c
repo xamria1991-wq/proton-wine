@@ -861,7 +861,8 @@ static HRESULT source_reader_pull_transform_samples(struct source_reader *reader
         MFT_OUTPUT_DATA_BUFFER out_buffer = {0};
         IMFMediaType *media_type;
 
-        if (!(stream_info.dwFlags & (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES | MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES))
+        if (!(stream_info.dwFlags & MFT_OUTPUT_STREAM_PROVIDES_SAMPLES)
+                && (needs_system_memory_video() || !(stream_info.dwFlags & MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES))
                 && FAILED(hr = source_reader_allocate_stream_sample(entry->transform, &stream_info, &out_buffer.pSample)))
             break;
 
@@ -2839,7 +2840,7 @@ static HRESULT create_source_reader_from_source(IMFMediaSource *source, IMFAttri
 
             if (needs_system_memory_video())
             {
-                TRACE("Using system-memory video samples for Undisputed.\n");
+                TRACE("Disabling D3D device manager for Undisputed.\n");
                 IUnknown_Release(object->device_manager);
                 object->device_manager = NULL;
             }
