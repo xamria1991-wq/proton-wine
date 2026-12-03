@@ -725,6 +725,8 @@ static HRESULT update_media_type_from_upstream(IMFMediaType *media_type, IMFMedi
     return hr;
 }
 
+static BOOL needs_system_memory_video(void);
+
 static HRESULT source_reader_pull_transform_samples(struct source_reader *reader, struct media_stream *stream,
         struct transform_entry *entry);
 static HRESULT source_reader_push_transform_samples(struct source_reader *reader, struct media_stream *stream,
