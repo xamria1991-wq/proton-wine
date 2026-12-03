@@ -2668,6 +2668,22 @@ static const IMFSourceReaderExVtbl srcreader_vtbl =
     src_reader_GetTransformForStream,
 };
 
+static BOOL needs_system_memory_video(void)
+{
+    WCHAR path[MAX_PATH], *name = path, *p;
+    DWORD len;
+
+    len = GetModuleFileNameW(NULL, path, ARRAY_SIZE(path));
+    if (!len || len >= ARRAY_SIZE(path))
+        return FALSE;
+
+    for (p = path; *p; ++p)
+        if (*p == '\\\\' || *p == '/')
+            name = p + 1;
+
+    return !lstrcmpiW(name, L"Undisputed.exe");
+}
+
 static DWORD reader_get_first_stream_index(IMFPresentationDescriptor *descriptor, const GUID *major)
 {
     DWORD count, i;
@@ -2821,10 +2837,14 @@ static HRESULT create_source_reader_from_source(IMFMediaSource *source, IMFAttri
         {
             IUnknown *unk = NULL;
 
-            if (SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IMFDXGIDeviceManager, (void **)&unk)))
+            if (!needs_system_memory_video() &&
+                    SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IMFDXGIDeviceManager, (void **)&unk)))
                 object->flags |= SOURCE_READER_DXGI_DEVICE_MANAGER;
-            else if (SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IDirect3DDeviceManager9, (void **)&unk)))
+            else if (!needs_system_memory_video() &&
+                    SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IDirect3DDeviceManager9, (void **)&unk)))
                 object->flags |= SOURCE_READER_D3D9_DEVICE_MANAGER;
+            else if (needs_system_memory_video())
+                TRACE("Using system-memory video samples for Undisputed.\\n");
 
             if (!(object->flags & (SOURCE_READER_HAS_DEVICE_MANAGER)))
             {
