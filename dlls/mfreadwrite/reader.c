@@ -2844,7 +2844,7 @@ static HRESULT create_source_reader_from_source(IMFMediaSource *source, IMFAttri
                     SUCCEEDED(IUnknown_QueryInterface(object->device_manager, &IID_IDirect3DDeviceManager9, (void **)&unk)))
                 object->flags |= SOURCE_READER_D3D9_DEVICE_MANAGER;
             else if (needs_system_memory_video())
-                TRACE("Using system-memory video samples for Undisputed.\\n");
+                TRACE("Using system-memory video samples for Undisputed.\n");
 
             if (!(object->flags & (SOURCE_READER_HAS_DEVICE_MANAGER)))
             {
