@@ -2678,7 +2678,7 @@ static BOOL needs_system_memory_video(void)
         return FALSE;
 
     for (p = path; *p; ++p)
-        if (*p == '\\\\' || *p == '/')
+        if (*p == '\\' || *p == '/')
             name = p + 1;
 
     return !lstrcmpiW(name, L"Undisputed.exe");
